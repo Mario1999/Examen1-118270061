@@ -1,0 +1,69 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="Examen1_118270061.Views.MainPage"
+
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:Examen1_118270061.ViewModels"
+             xmlns:converters="clr-namespace:Examen1_118270061.Views.Converters"
+             Title="Empleados"
+             BackgroundColor="#A0E7E5">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <Color x:Key="PastelCyan">#A0E7E5</Color>
+            <Color x:Key="PastelGreen">#B4F8C8</Color>
+            <Color x:Key="PastelWhite">#FDFDFD</Color>
+            <Style TargetType="Frame">
+                <Setter Property="CornerRadius" Value="12" />
+                <Setter Property="Padding" Value="8" />
+                <Setter Property="BackgroundColor" Value="{StaticResource PastelWhite}" />
+            </Style>
+            <converters:Base64ToImageConverter x:Key="base64ToImageConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid Padding="12" RowDefinitions="Auto, *" ColumnDefinitions="*">
+        <Frame Grid.Row="0">
+            <Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto">
+                <Label Text="Lista de empleados" FontAttributes="Bold" FontSize="18" VerticalOptions="Center" />
+                <Button Grid.Column="1" Text="Agregar" />
+            </Grid>
+        </Frame>
+
+        <RefreshView Grid.Row="1" IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
+            <CollectionView ItemsSource="{Binding Empleados}" SelectionMode="None" BackgroundColor="#00000000">
+                <CollectionView.EmptyView>
+                    <Grid Padding="12">
+                        <Label Text="No hay empleados. Usa 'Agregar' para crear uno." HorizontalTextAlignment="Center"/>
+                    </Grid>
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Frame Margin="6">
+                            <Grid ColumnDefinitions="80, *" RowDefinitions="Auto, Auto, Auto, Auto">
+                                <Image Grid.RowSpan="4"
+                                       WidthRequest="72" HeightRequest="72"
+                                       Aspect="AspectFill"
+                                       Source="{Binding Foto, Converter={StaticResource base64ToImageConverter}}">
+                                    <Image.Clip>
+                                        <EllipseGeometry Center="36,36" RadiusX="36" RadiusY="36"/>
+                                    </Image.Clip>
+                                </Image>
+
+                                <Label Grid.Column="1" Text="{Binding Nombre}" FontAttributes="Bold" FontSize="16" />
+                                <Label Grid.Row="1" Grid.Column="1" Text="{Binding Puesto}" TextColor="#333" />
+                                <Label Grid.Row="2" Grid.Column="1" Text="{Binding Correo}" TextColor="#555" />
+                                <Label Grid.Row="3" Grid.Column="1" Text="{Binding Fecha_Ingreso, StringFormat='Ingreso: {0:dd/MM/yyyy}'}" TextColor="#555" />
+
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.SelectCommand}" CommandParameter="{Binding .}" />
+                                </Grid.GestureRecognizers>
+                            </Grid>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>
