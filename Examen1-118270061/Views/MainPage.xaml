@@ -3,82 +3,98 @@
     x:Class="Examen1_118270061.Views.MainPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:viewmodels="clr-namespace:Examen1_118270061.ViewModels"
-    xmlns:converters="clr-namespace:Examen1_118270061.Views.Converters"
-    Title="Empleados">
+    Title="Empleados" 
+    
+    BackgroundColor="{StaticResource PageBg}">
 
-    <ContentPage.Resources>
-        <ResourceDictionary>
-            <Color x:Key="PastelCyan">#A0E7E5</Color>
-            <Color x:Key="PastelGreen">#B4F8C8</Color>
-            <Color x:Key="PastelWhite">#FDFDFD</Color>
-            <Style TargetType="Frame">
-                <Setter Property="CornerRadius" Value="12" />
-                <Setter Property="Padding" Value="8" />
-                <Setter Property="BackgroundColor" Value="{StaticResource PastelWhite}" />
-            </Style>
-            <converters:Base64ToImageConverter x:Key="base64ToImageConverter" />
-        </ResourceDictionary>
-    </ContentPage.Resources>
+    <VerticalStackLayout Padding="16" Spacing="16">
 
-    <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Agregar" Priority="0" Order="Primary" Command="{Binding AddCommand}" />
-    </ContentPage.ToolbarItems>
+        <!-- Botón agregar con estilo -->
+        <Button Text="➕ AGREGAR" 
+                Command="{Binding AddCommand}" 
+                BackgroundColor="#2196F3"
+                TextColor="White"
+                CornerRadius="20"
+                FontAttributes="Bold"
+                HeightRequest="44"/>
 
-    <ContentPage.Background>
-        <LinearGradientBrush>
-            <GradientStop Color="{StaticResource PastelCyan}" Offset="0.0"/>
-            <GradientStop Color="{StaticResource PastelGreen}" Offset="1.0"/>
-        </LinearGradientBrush>
-    </ContentPage.Background>
-
-    <ContentPage.BindingContext>
-        <viewmodels:MainViewModel />
-    </ContentPage.BindingContext>
-
-    <Grid Padding="12" RowDefinitions="Auto, *" ColumnDefinitions="*">
-        <Frame Grid.Row="0">
-            <Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto">
-                <Label Text="Lista de empleados" FontAttributes="Bold" FontSize="18" VerticalOptions="Center" />
-                <Button Grid.Column="1" Text="Refrescar" Command="{Binding RefreshCommand}" />
-            </Grid>
-        </Frame>
-
-        <CollectionView Grid.Row="1"
-                        ItemsSource="{Binding Empleados}"
-                        SelectionMode="None"
-                        BackgroundColor="#00000000">
-            <CollectionView.EmptyView>
-                <Grid Padding="12">
-                    <Label Text="No hay empleados. Usa 'Agregar' para crear uno." HorizontalTextAlignment="Center"/>
-                </Grid>
-            </CollectionView.EmptyView>
-
+        <CollectionView ItemsSource="{Binding Empleados}" SelectionMode="None">
             <CollectionView.ItemTemplate>
                 <DataTemplate>
-                    <Frame Margin="6">
-                        <Grid ColumnDefinitions="80, *" RowDefinitions="Auto, Auto, Auto, Auto">
-                            <Image Grid.RowSpan="4"
-                                   WidthRequest="72" HeightRequest="72"
-                                   Aspect="AspectFill"
-                                   Source="{Binding Foto, Converter={StaticResource base64ToImageConverter}}">
-                                <Image.Clip>
-                                    <EllipseGeometry Center="36,36" RadiusX="36" RadiusY="36"/>
-                                </Image.Clip>
-                            </Image>
+                    <!-- Tarjeta de empleado -->
+                    <Frame BorderColor="#2196F3" 
+                           BackgroundColor="White"
+                           CornerRadius="12" 
+                           HasShadow="True" 
+                           Padding="12" 
+                           Margin="8">
 
-                            <Label Grid.Column="1" Text="{Binding Nombre}" FontAttributes="Bold" FontSize="16" />
-                            <Label Grid.Row="1" Grid.Column="1" Text="{Binding Puesto}" TextColor="#333" />
-                            <Label Grid.Row="2" Grid.Column="1" Text="{Binding Correo}" TextColor="#555" />
-                            <Label Grid.Row="3" Grid.Column="1" Text="{Binding Fecha_Ingreso, StringFormat='Ingreso: {0:dd/MM/yyyy}'}" TextColor="#555" />
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                            <!-- Foto circular con borde + ID debajo -->
+                            <VerticalStackLayout Grid.Column="0" Spacing="4" VerticalOptions="Center">
+                                <Frame Padding="2" CornerRadius="40" BorderColor="#2196F3" HasShadow="False">
+                                    <Image WidthRequest="72" HeightRequest="72"
+                                           Source="{Binding FotoPreview}"
+                                           Aspect="AspectFill">
+                                        <Image.Clip>
+                                            <EllipseGeometry Center="36,36" RadiusX="36" RadiusY="36"/>
+                                        </Image.Clip>
+                                    </Image>
+                                </Frame>
+                                <!-- ID debajo de la foto -->
+                               
+                            </VerticalStackLayout>
 
-                            <Grid.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.SelectCommand}" CommandParameter="{Binding .}" />
-                            </Grid.GestureRecognizers>
+                            <!-- Datos del empleado con separadores -->
+                            <VerticalStackLayout Grid.Column="1" Spacing="4" Padding="4,0">
+                                <Label Text="{Binding Nombre}" 
+                                       FontAttributes="Bold" 
+                                       FontSize="14" 
+                                       TextColor="#212121"/>
+                                <BoxView HeightRequest="1" Color="#2196F3" HorizontalOptions="Fill"/>
+                                <Label Text="{Binding Id}" 
+                                       FontAttributes="Bold" 
+                                       FontSize="12" 
+                                       TextColor="#212121"/>
+                                <BoxView HeightRequest="1" Color="#2196F3" HorizontalOptions="Fill"/>
+                                <Label Text="{Binding Puesto}" 
+                                       FontAttributes="Italic" 
+                                       FontSize="12" 
+                                       TextColor="#757575"/>
+                                <BoxView HeightRequest="1" Color="#2196F3" HorizontalOptions="Fill"/>
+
+                                <Label Text="{Binding Correo}" 
+                                       FontSize="12" 
+                                       TextColor="#9E9E9E"/>
+                                <BoxView HeightRequest="1" Color="#2196F3" HorizontalOptions="Fill"/>
+
+                                <Label Text="{Binding Fecha_Ingreso, StringFormat='Ingresó: {0:dd/MM/yyyy}'}"
+                                       FontSize="12" 
+                                       TextColor="#616161"/>
+                            </VerticalStackLayout>
+
+                            <!-- Botones de acción -->
+                            <VerticalStackLayout Grid.Column="2" Spacing="8" VerticalOptions="Center">
+                                <Button Text="✏️ Editar"
+                                        BackgroundColor="#4CAF50"
+                                        TextColor="White"
+                                        CornerRadius="12"
+                                        FontSize="13"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.EditCommand}"
+                                        CommandParameter="{Binding}" />
+
+                                <Button Text="🗑️ Eliminar"
+                                        BackgroundColor="#F44336"
+                                        TextColor="White"
+                                        CornerRadius="12"
+                                        FontSize="13"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.DeleteCommand}"
+                                        CommandParameter="{Binding}" />
+                            </VerticalStackLayout>
                         </Grid>
                     </Frame>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
-    </Grid>
+    </VerticalStackLayout>
 </ContentPage>

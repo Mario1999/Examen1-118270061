@@ -1,4 +1,5 @@
-﻿using System;
+﻿// Views/Converters/Base64ToImageConverter.cs
+using System;
 using System.Globalization;
 using Microsoft.Maui.Controls;
 using Examen1_118270061.Helpers;

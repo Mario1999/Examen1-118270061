@@ -1,38 +1,20 @@
-﻿using Microsoft.Maui.Controls;
-using Examen1_118270061.ViewModels;
-using Examen1_118270061.Data;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Examen1_118270061.ViewModels;
 
-namespace Examen1_118270061.Views
+namespace Examen1_118270061.Views;
+
+public partial class EmpleadoEditPage : ContentPage
 {
-    [QueryProperty(nameof(EmpleadoId), "id")]
-    public partial class EmpleadoEditPage : ContentPage
+    public EmpleadoEditPage()
     {
-        public int EmpleadoId { get; set; }
+        InitializeComponent();
+        var vm = Application.Current?.Handler?.MauiContext?.Services?.GetService<EmpleadoEditViewModel>();
+        BindingContext = vm!;
+    }
 
-        private readonly EmpleadoFormViewModel _vm;
-
-        public EmpleadoEditPage()
-        {
-            InitializeComponent();
-            var app = Application.Current;
-            if (app?.Handler?.MauiContext?.Services is IServiceProvider services)
-            {
-                var repo = services.GetRequiredService<EmpleadoRepository>();
-                _vm = new EmpleadoFormViewModel(repo);
-                BindingContext = _vm;
-            }
-            else
-            {
-                throw new InvalidOperationException("No se pudo obtener el contexto de servicios de Maui. Verifique la inicialización de la aplicación.");
-            }
-        }
-
-        protected override async void OnAppearing()
-        {
-            base.OnAppearing();
-            if (EmpleadoId > 0)
-                await _vm.LoadForEditAsync(EmpleadoId);
-        }
+    // opcional: inyección directa
+    public EmpleadoEditPage(EmpleadoEditViewModel vm)
+    {
+        InitializeComponent();
+        BindingContext = vm;
     }
 }

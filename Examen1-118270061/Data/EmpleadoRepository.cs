@@ -1,38 +1,39 @@
 ﻿using SQLite;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using Examen1_118270061.Models;
 
-namespace Examen1_118270061.Data
+namespace Examen1_118270061.Data;
+
+public class EmpleadoRepository
 {
-    public class EmpleadoRepository
+    private SQLiteAsyncConnection? _db;
+
+    public async Task InitAsync()
     {
-        private readonly SQLiteAsyncConnection _db;
-
-        public EmpleadoRepository(string dbPath)
-        {
-            _db = new SQLiteAsyncConnection(dbPath);
-        }
-
-        public async Task InitAsync()
-        {
-            await _db.CreateTableAsync<Empleado>();
-        }
-
-        public Task<List<Empleado>> GetAllAsync()
-        {
-            return _db.Table<Empleado>()
-                      .OrderByDescending(e => e.Fecha_Ingreso)
-                      .ToListAsync();
-        }
-
-        public async Task<Empleado?> GetByIdAsync(int id)
-        {
-            return await _db.Table<Empleado>().FirstOrDefaultAsync(e => e.Id == id);
-        }
-
-        public Task<int> InsertAsync(Empleado empleado) => _db.InsertAsync(empleado);
-        public Task<int> UpdateAsync(Empleado empleado) => _db.UpdateAsync(empleado);
-        public Task<int> DeleteAsync(Empleado empleado) => _db.DeleteAsync(empleado);
+        if (_db != null) return;
+        var dbPath = Path.Combine(FileSystem.AppDataDirectory, "empleados.db3");
+        _db = new SQLiteAsyncConnection(dbPath);
+        await _db.CreateTableAsync<Empleado>();
     }
+
+    private SQLiteAsyncConnection GetDb()
+    {
+        if (_db == null) throw new InvalidOperationException("DB no inicializada");
+        return _db;
+    }
+
+    public Task<List<Empleado>> GetAllAsync()
+        => GetDb().Table<Empleado>().OrderBy(e => e.Nombre).ToListAsync();
+
+    public Task<Empleado?> GetByIdAsync(string id)
+    {
+        return _db.Table<Empleado>().FirstOrDefaultAsync(e => e.Id == id);
+    }
+
+
+    public Task<int> InsertAsync(Empleado e) => GetDb().InsertAsync(e);
+    public Task<int> UpdateAsync(Empleado e) => GetDb().UpdateAsync(e);
+    public Task<int> DeleteByIdAsync(string id)
+        => GetDb().ExecuteAsync("DELETE FROM Empleado WHERE Id = ?", id);
+
+
 }

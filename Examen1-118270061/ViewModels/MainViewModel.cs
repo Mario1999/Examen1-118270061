@@ -1,68 +1,65 @@
-﻿using System;
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Windows.Input;
 using Examen1_118270061.Data;
 using Examen1_118270061.Models;
-using Microsoft.Maui.Controls;
 
-namespace Examen1_118270061.ViewModels
+namespace Examen1_118270061.ViewModels;
+
+public class MainViewModel : BindableObject
 {
-    // Haz la clase pública y agrega un constructor sin parámetros público
-    public class MainViewModel : BindableObject
+    private readonly EmpleadoRepository _repo;
+
+    public MainViewModel(EmpleadoRepository repo)
     {
-        private readonly EmpleadoRepository _repo;
+        _repo = repo;
+        Empleados = new ObservableCollection<Empleado>();
 
-        public ObservableCollection<Empleado> Empleados { get; } = new();
+        LoadCommand = new Command(async () => await LoadAsync());
+        AddCommand = new Command(async () =>
+      await Shell.Current.GoToAsync(nameof(Views.EmpleadoFormPage)));
 
-        private bool _isRefreshing;
-        public bool IsRefreshing
+        EditCommand = new Command<Empleado>(async e =>
         {
-            get => _isRefreshing;
-            set { _isRefreshing = value; OnPropertyChanged(); }
-        }
+            if (e == null) return;
+            await Shell.Current.GoToAsync($"{nameof(Views.EmpleadoEditPage)}?id={e.Id}");
+        });
 
-        public ICommand RefreshCommand { get; }
-        public ICommand AddCommand { get; }
-        public ICommand SelectCommand { get; }
 
-        public MainViewModel()
-        {
-            // Proporciona el parámetro dbPath requerido por el constructor de EmpleadoRepository
-            var dbPath = System.IO.Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "empleados.db3"
-            );
-            _repo = new EmpleadoRepository(dbPath);
+        // Aquí: recibe el objeto Empleado
+        DeleteCommand = new Command<Empleado>(async e => await DeleteAsync(e));
+    }
 
-            RefreshCommand = new Command(async () => await LoadAsync());
-            AddCommand = new Command(async () => await Shell.Current.GoToAsync(nameof(Examen1_118270061.Views.EmpleadoFormPage)));
-            SelectCommand = new Command<Empleado>(async (e) =>
-            {
-                if (e == null) return;
-                await Shell.Current.GoToAsync($"{nameof(Examen1_118270061.Views.EmpleadoEditPage)}?id={e.Id}");
-            });
-        }
 
-        public MainViewModel(EmpleadoRepository repo)
-        {
-            _repo = repo;
-            RefreshCommand = new Command(async () => await LoadAsync());
-            AddCommand = new Command(async () => await Shell.Current.GoToAsync(nameof(Examen1_118270061.Views.EmpleadoFormPage)));
-            SelectCommand = new Command<Empleado>(async (e) =>
-            {
-                if (e == null) return;
-                await Shell.Current.GoToAsync($"{nameof(Examen1_118270061.Views.EmpleadoEditPage)}?id={e.Id}");
-            });
-        }
 
-        public async Task LoadAsync()
-        {
-            IsRefreshing = true;
-            Empleados.Clear();
-            var list = await _repo.GetAllAsync();
-            foreach (var e in list)
-                Empleados.Add(e);
-            IsRefreshing = false;
-        }
+    public ObservableCollection<Empleado> Empleados { get; }
+
+    public ICommand LoadCommand { get; }
+    public ICommand AddCommand { get; }
+    public ICommand DeleteCommand { get; }
+    public ICommand EditCommand { get; }
+
+    public async Task LoadAsync()
+    {
+        Empleados.Clear();
+        var list = await _repo.GetAllAsync();
+        foreach (var e in list) Empleados.Add(e);
+    }
+
+    private async Task DeleteAsync(Empleado e)
+    {
+        if (e == null) return;
+
+        bool confirm = await Application.Current.MainPage.DisplayAlert(
+            "Confirmar", $"¿Eliminar a {e.Nombre}?", "Sí", "No");
+
+        if (!confirm) return;
+
+        await _repo.DeleteByIdAsync(e.Id);
+        await LoadAsync();
+    }
+    private async Task EditAsync(Empleado e)
+    {
+        if (e == null) return;
+        await Shell.Current.GoToAsync($"{nameof(Views.EmpleadoFormPage)}?id={e.Id}");
     }
 }

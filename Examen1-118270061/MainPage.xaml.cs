@@ -39,5 +39,7 @@ namespace Examen1_118270061.Views
             if (BindingContext is MainViewModel vm)
                 await vm.LoadAsync();
         }
+
+
     }
 }

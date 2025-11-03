@@ -1,30 +1,20 @@
-﻿using Microsoft.Maui.Controls;
-using Examen1_118270061.ViewModels;
-using Examen1_118270061.Data;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Examen1_118270061.ViewModels;
 
-namespace Examen1_118270061.Views
+namespace Examen1_118270061.Views;
+
+public partial class EmpleadoFormPage : ContentPage
 {
-    public partial class EmpleadoFormPage : ContentPage
+    public EmpleadoFormPage()
     {
-        public EmpleadoFormPage()
-        {
-            // Solución: Llama a InitializeComponent() como método de instancia, no estático
+        InitializeComponent();
+        var vm = Application.Current?.Handler?.MauiContext?.Services?.GetService<EmpleadoFormViewModel>();
+        BindingContext = vm!;
+    }
 
-            var app = Application.Current;
-            var handler = app?.Handler;
-            var mauiContext = handler?.MauiContext;
-            var services = mauiContext?.Services;
-
-            if (services != null)
-            {
-                var repo = services.GetRequiredService<EmpleadoRepository>();
-                BindingContext = new EmpleadoFormViewModel(repo);
-            }
-            else
-            {
-                throw new InvalidOperationException("No se pudo obtener el servicio EmpleadoRepository porque Services es null.");
-            }
-        }
+    // opcional: constructor con inyección
+    public EmpleadoFormPage(EmpleadoFormViewModel vm)
+    {
+        InitializeComponent();
+        BindingContext = vm;
     }
 }
