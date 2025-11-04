@@ -25,7 +25,6 @@ public class MainViewModel : BindableObject
         });
 
 
-        // Aquí: recibe el objeto Empleado
         DeleteCommand = new Command<Empleado>(async e => await DeleteAsync(e));
     }
 
